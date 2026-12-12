@@ -1,0 +1,19 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: xadrez_ep3_pg
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: xadrez_db
+      POSTGRES_USER: xadrez_user
+      POSTGRES_PASSWORD: xadrez_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./sql/01_schema_e_restricoes.sql:/docker-entrypoint-initdb.d/01_schema_e_restricoes.sql:ro
+      - ./sql/02_dados_teste.sql:/docker-entrypoint-initdb.d/02_dados_teste.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U xadrez_user -d xadrez_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
